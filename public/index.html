@@ -3,232 +3,266 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MDQ Student Records · Teacher &amp; Student Portal</title>
+  <title>MDQ Portal · Student &amp; Faculty Management</title>
   <link rel="stylesheet" href="/theme.css">
   <link rel="stylesheet" href="/layout.css">
   <link rel="stylesheet" href="/auth.css">
   <script src="/app.js" defer></script>
 </head>
 <body>
-  <!-- UNIQUE SPLIT-CANVAS LOGIN & REGISTER VIEW -->
+  <!-- CENTERED MESH-GRADIENT LOGIN & REGISTER TEMPLATE -->
   <section id="auth-screen" class="auth-screen" aria-label="Account authentication">
-    <div class="auth-showcase">
-      <div class="auth-brand-row">
-        <div class="auth-brand">
-          <svg class="icon brand-symbol" aria-hidden="true"><use href="/icons.svg#course"></use></svg>
-          <span>MDQ<span class="dot">.</span></span>
+    <div class="auth-container">
+      <div class="auth-top-brand">
+        <div class="brand-badge" aria-hidden="true">M</div>
+        <div>
+          <span class="auth-brand-title">MDQ Portal</span>
+          <small class="auth-brand-sub">Elective 3 · Academic Management</small>
         </div>
-        <span class="auth-chip">Elective 3 · Academic Portal</span>
       </div>
 
-      <div class="auth-hero">
-        <p class="auth-eyebrow" id="auth-eyebrow">TEACHER &amp; STUDENT PORTAL</p>
-        <h1 id="auth-hero-title">One directory. Two perspectives.</h1>
-        <p id="auth-hero-copy">Sign in or register as a Teacher or Student to manage student records with full CRUD, instant Student ID filtering, and live MongoDB sync.</p>
-
-        <div class="pov-preview" id="pov-preview" data-pov="teacher">
-          <div class="pov-preview-top">
+      <div class="auth-card">
+        <div class="pov-strip" id="pov-preview" data-pov="teacher">
+          <div class="pov-strip-head">
             <span class="pov-pill teacher" id="pov-preview-pill">Teacher POV</span>
-            <small style="color:#9cb9a7;font-size:10px;">Full Student CRUD</small>
+            <span class="pov-strip-tag">Full Student CRUD</span>
           </div>
           <h3 id="pov-preview-title">Faculty Management Console</h3>
           <p id="pov-preview-desc">Create, view, update, and remove student records, filter by Student ID, and navigate paginated rosters.</p>
         </div>
-      </div>
 
-      <div class="auth-highlights">
-        <span><i></i>Teacher &amp; Student Accounts</span>
-        <span><i></i>Full Student CRUD</span>
-        <span><i></i>Pagination &amp; ID Filter</span>
-      </div>
-    </div>
+        <div class="auth-card-body">
+          <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+            <button id="tab-login" class="auth-tab active" type="button" role="tab" aria-selected="true">Sign In</button>
+            <button id="tab-register" class="auth-tab" type="button" role="tab" aria-selected="false">Create Account</button>
+          </div>
 
-    <div class="auth-panel-wrap">
-      <div class="auth-card">
-        <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
-          <button id="tab-login" class="auth-tab active" type="button" role="tab" aria-selected="true">Sign In</button>
-          <button id="tab-register" class="auth-tab" type="button" role="tab" aria-selected="false">Create Account</button>
+          <div class="auth-card-header">
+            <h2 id="auth-card-title">Welcome back</h2>
+            <p id="auth-card-subtitle">Enter your Teacher or Student credentials to open the student directory.</p>
+          </div>
+
+          <p id="auth-message" class="auth-alert" role="status" aria-live="polite" hidden></p>
+
+          <!-- LOGIN FORM -->
+          <form id="login-form" class="auth-form">
+            <div class="auth-field">
+              <label for="login-email">Email address <span>*</span></label>
+              <input id="login-email" name="email" type="email" placeholder="name@school.edu" autocomplete="email" required>
+            </div>
+            <div class="auth-field">
+              <label for="login-password">Password <span>*</span></label>
+              <div class="password-wrap">
+                <input id="login-password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+                <button class="toggle-password" type="button" data-toggle-target="login-password">Show</button>
+              </div>
+            </div>
+            <button id="login-submit" class="auth-submit" type="submit">Sign In to Portal</button>
+          </form>
+
+          <!-- REGISTER FORM -->
+          <form id="register-form" class="auth-form" hidden>
+            <div>
+              <span class="role-picker-label">Choose Account Role <span>*</span></span>
+              <div class="role-grid" role="radiogroup" aria-label="Account role">
+                <button type="button" class="role-option selected" data-role="teacher" aria-checked="true">
+                  <span class="role-dot" aria-hidden="true"></span>
+                  <strong>Teacher</strong>
+                  <span>Faculty POV · Full CRUD</span>
+                </button>
+                <button type="button" class="role-option" data-role="student" aria-checked="false">
+                  <span class="role-dot" aria-hidden="true"></span>
+                  <strong>Student</strong>
+                  <span>Student POV · Full CRUD</span>
+                </button>
+              </div>
+              <input type="hidden" id="register-role" name="role" value="teacher">
+            </div>
+
+            <div class="auth-field">
+              <label for="register-name">Full name <span>*</span></label>
+              <input id="register-name" name="fullName" type="text" placeholder="e.g. Prof. Maria Santos" maxlength="120" autocomplete="name" required>
+            </div>
+
+            <div class="auth-field" id="teacher-extra-field">
+              <label for="register-department">Department <small>Optional</small></label>
+              <input id="register-department" name="department" type="text" placeholder="e.g. College of Computing" maxlength="120">
+            </div>
+
+            <div class="auth-field" id="student-extra-field" hidden>
+              <label for="register-student-id">School Student ID <small>Optional</small></label>
+              <input id="register-student-id" name="studentId" type="text" placeholder="e.g. 2026-00123" maxlength="40">
+            </div>
+
+            <div class="auth-field">
+              <label for="register-email">Email address <span>*</span></label>
+              <input id="register-email" name="email" type="email" placeholder="name@school.edu" maxlength="254" autocomplete="email" required>
+            </div>
+
+            <div class="auth-field">
+              <label for="register-password">Password <span>*</span> <small>Min. 6 characters</small></label>
+              <div class="password-wrap">
+                <input id="register-password" name="password" type="password" placeholder="Create a password" minlength="6" autocomplete="new-password" required>
+                <button class="toggle-password" type="button" data-toggle-target="register-password">Show</button>
+              </div>
+            </div>
+
+            <button id="register-submit" class="auth-submit" type="submit">Create Teacher Account</button>
+          </form>
+
+          <p class="auth-switch-note" id="auth-switch-note">
+            Need an account? <button type="button" id="switch-to-register">Register as Teacher or Student</button>
+          </p>
         </div>
-
-        <div class="auth-card-header">
-          <h2 id="auth-card-title">Welcome back</h2>
-          <p id="auth-card-subtitle">Enter your Teacher or Student credentials to open the student directory.</p>
-        </div>
-
-        <p id="auth-message" class="auth-alert" role="status" aria-live="polite" hidden></p>
-
-        <!-- LOGIN FORM -->
-        <form id="login-form" class="auth-form">
-          <div class="auth-field">
-            <label for="login-email">Email address <span>*</span></label>
-            <input id="login-email" name="email" type="email" placeholder="name@school.edu" autocomplete="email" required>
-          </div>
-          <div class="auth-field">
-            <label for="login-password">Password <span>*</span></label>
-            <div class="password-wrap">
-              <input id="login-password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
-              <button class="toggle-password" type="button" data-toggle-target="login-password">Show</button>
-            </div>
-          </div>
-          <button id="login-submit" class="auth-submit" type="submit">Sign In to Workspace</button>
-        </form>
-
-        <!-- REGISTER FORM (TEACHER OR STUDENT) -->
-        <form id="register-form" class="auth-form" hidden>
-          <div>
-            <span class="role-picker-label">Register as <span style="color:#28715c">*</span></span>
-            <div class="role-grid" role="radiogroup" aria-label="Account role">
-              <button type="button" class="role-option selected" data-role="teacher" aria-checked="true">
-                <span class="role-dot" aria-hidden="true"></span>
-                <strong>Teacher</strong>
-                <span>Faculty POV · Full Student CRUD</span>
-              </button>
-              <button type="button" class="role-option" data-role="student" aria-checked="false">
-                <span class="role-dot" aria-hidden="true"></span>
-                <strong>Student</strong>
-                <span>Student POV · Full Student CRUD</span>
-              </button>
-            </div>
-            <input type="hidden" id="register-role" name="role" value="teacher">
-          </div>
-
-          <div class="auth-field">
-            <label for="register-name">Full name <span>*</span></label>
-            <input id="register-name" name="fullName" type="text" placeholder="e.g. Prof. Maria Santos" maxlength="120" autocomplete="name" required>
-          </div>
-
-          <div class="auth-field" id="teacher-extra-field">
-            <label for="register-department">Department <small>Optional</small></label>
-            <input id="register-department" name="department" type="text" placeholder="e.g. College of Computing" maxlength="120">
-          </div>
-
-          <div class="auth-field" id="student-extra-field" hidden>
-            <label for="register-student-id">School Student ID <small>Optional</small></label>
-            <input id="register-student-id" name="studentId" type="text" placeholder="e.g. 2026-00123" maxlength="40">
-          </div>
-
-          <div class="auth-field">
-            <label for="register-email">Email address <span>*</span></label>
-            <input id="register-email" name="email" type="email" placeholder="name@school.edu" maxlength="254" autocomplete="email" required>
-          </div>
-
-          <div class="auth-field">
-            <label for="register-password">Password <span>*</span> <small>Min. 6 characters</small></label>
-            <div class="password-wrap">
-              <input id="register-password" name="password" type="password" placeholder="Create a password" minlength="6" autocomplete="new-password" required>
-              <button class="toggle-password" type="button" data-toggle-target="register-password">Show</button>
-            </div>
-          </div>
-
-          <button id="register-submit" class="auth-submit" type="submit">Create Teacher Account</button>
-        </form>
-
-        <p class="auth-switch-note" id="auth-switch-note">
-          Need an account? <button type="button" id="switch-to-register">Register as Teacher or Student</button>
-        </p>
       </div>
+
+      <p class="auth-foot">Powered by Node.js · Express · MongoDB Atlas</p>
     </div>
   </section>
 
-  <!-- AUTHENTICATED WORKSPACE (TEACHER POV & STUDENT POV) -->
+  <!-- TOP-NAV FLOATING CARD DASHBOARD (NO SIDEBAR) -->
   <div id="app-shell" hidden>
-    <header>
-      <a class="brand" href="/" aria-label="MDQ Student Records home">
-        <svg class="icon brand-symbol" aria-hidden="true"><use href="/icons.svg#course"></use></svg>
-        <span class="brand-mark" aria-hidden="true">MDQ<span>.</span></span>
-        <span>Student Records<small id="sidebar-subtitle">STUDENT MANAGEMENT SYSTEM</small></span>
-      </a>
-      <nav aria-label="Main navigation">
-        <a href="#directory-title" class="nav-active"><svg class="icon " aria-hidden="true"><use href="/icons.svg#students"></use></svg>Directory</a>
-        <a href="#form-title"><svg class="icon " aria-hidden="true"><use href="/icons.svg#add"></use></svg>Add student</a>
-      </nav>
-      <div class="sidebar-account">
-        <div class="account-top">
-          <span class="account-avatar" id="account-avatar" aria-hidden="true">U</span>
-          <div class="account-meta">
-            <strong id="account-name">User</strong>
-            <small id="account-email">user@school.edu</small>
-          </div>
-        </div>
-        <div class="account-role-row">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="/" aria-label="MDQ Portal home">
+          <span class="brand-badge" aria-hidden="true">M</span>
+          <span class="brand-copy">
+            <strong>MDQ Portal</strong>
+            <small id="sidebar-subtitle">STUDENT MANAGEMENT SYSTEM</small>
+          </span>
+        </a>
+
+        <nav class="topnav" aria-label="Main navigation">
+          <a href="#directory-title" class="nav-active">Directory</a>
+          <a href="#form-title">Add Student</a>
+        </nav>
+
+        <div class="topbar-account">
           <span class="pov-pill teacher" id="account-role-pill">Teacher POV</span>
+          <div class="account-chip">
+            <span class="account-avatar" id="account-avatar" aria-hidden="true">U</span>
+            <div class="account-meta">
+              <strong id="account-name">User</strong>
+              <small id="account-email">user@school.edu</small>
+            </div>
+          </div>
+          <button id="logout-button" class="logout-button" type="button">Sign out</button>
+          <button id="mobile-logout-button" class="logout-button mobile-only" type="button">Sign out</button>
         </div>
-        <button id="logout-button" class="logout-button" type="button">Sign out</button>
-      </div>
-      <div class="sidebar-bottom">
-        <span class="sidebar-caption">ACADEMIC WORKSPACE</span>
-        <span class="module">Elective 3</span>
-        <p>Student information,<br>thoughtfully organized.</p>
       </div>
     </header>
-    <main>
-      <div class="workspace-bar">
-        <div class="breadcrumb" id="workspace-breadcrumb">MDQ Workspace <span>/</span> Student directory</div>
-        <div style="display:flex;align-items:center;gap:12px;">
-          <span class="workspace-mark" id="workspace-role-mark"><svg class="icon" aria-hidden="true"><use href="/icons.svg#course"></use></svg> Student management</span>
-          <button id="mobile-logout-button" class="secondary" type="button" style="min-height:32px;padding:5px 10px;font-size:10px;">Sign out</button>
-        </div>
-      </div>
 
-      <div class="pov-banner" id="pov-banner">
-        <span id="pov-banner-text"><strong>Teacher POV:</strong> You have full Create, Read, Update, and Delete access to student records.</span>
-        <span class="pov-banner-badge" id="pov-banner-badge">Teacher Mode</span>
-      </div>
-
-      <div class="page-heading">
-        <div>
-          <p class="page-kicker" id="page-kicker">THE STUDENT WORKSPACE</p>
+    <main class="shell-main">
+      <!-- TOP METRICS & POV HERO -->
+      <section class="hero-strip">
+        <div class="hero-copy">
+          <div class="breadcrumb" id="workspace-breadcrumb">MDQ Portal <span>/</span> Student Directory</div>
+          <p class="page-kicker" id="page-kicker">FACULTY WORKSPACE · TEACHER POV</p>
           <h1 id="page-title">Student records<span class="title-dot">.</span></h1>
           <p class="subtitle" id="page-subtitle">Manage your directory and keep every student within reach.</p>
         </div>
-        <p class="record-total"><svg class="icon total-icon" aria-hidden="true"><use href="/icons.svg#students"></use></svg><span class="total-label">IN YOUR DIRECTORY</span><strong id="student-count">&mdash;</strong><span>registered students</span></p>
+
+        <div class="hero-stats">
+          <div class="stat-card">
+            <span class="stat-label">Registered Students</span>
+            <strong class="stat-value" id="student-count">&mdash;</strong>
+            <span class="stat-sub">Live in MongoDB</span>
+          </div>
+          <div class="stat-card stat-pov">
+            <span class="stat-label">Active Perspective</span>
+            <strong class="stat-role" id="pov-banner-badge">Teacher POV</strong>
+            <span class="stat-sub" id="workspace-role-mark">Full Student CRUD</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="pov-banner" id="pov-banner">
+        <span id="pov-banner-text"><strong>Teacher POV:</strong> Full Create, Read, Update, and Delete permissions enabled.</span>
       </div>
+
       <p id="message" role="status" aria-live="polite" hidden></p>
-      <div class="workspace">
-        <section class="panel form-panel" aria-labelledby="form-title">
-          <div class="section-heading"><span class="section-icon"><svg class="icon " aria-hidden="true"><use href="/icons.svg#add"></use></svg></span><div><h2 id="form-title">Add a student</h2><p id="form-description">Start with the details below.</p></div></div>
+
+      <!-- TWO-COLUMN WORKSPACE: FORM LEFT, DIRECTORY RIGHT -->
+      <div class="workspace-grid">
+        <section class="card form-card" aria-labelledby="form-title">
+          <div class="card-head">
+            <div>
+              <h2 id="form-title">Add a student</h2>
+              <p id="form-description">Start with the details below.</p>
+            </div>
+            <span class="head-badge">CRUD Form</span>
+          </div>
+
           <form id="student-form" action="/api/students" method="post">
             <div class="form-field">
               <label for="studentId">Student ID <span>*</span></label>
-              <div class="input-wrap"><svg class="icon " aria-hidden="true"><use href="/icons.svg#id"></use></svg><input id="studentId" name="studentId" placeholder="e.g. 2026-00123" maxlength="40" required></div>
+              <input id="studentId" name="studentId" placeholder="e.g. 2026-00123" maxlength="40" required>
             </div>
             <div class="form-field">
               <label for="name">Full name <span>*</span></label>
-              <div class="input-wrap"><svg class="icon " aria-hidden="true"><use href="/icons.svg#person"></use></svg><input id="name" name="name" placeholder="e.g. Juan Dela Cruz" maxlength="120" autocomplete="name" required></div>
+              <input id="name" name="name" placeholder="e.g. Juan Dela Cruz" maxlength="120" autocomplete="name" required>
             </div>
-            <div class="form-field">
-              <label for="course">Course <span>*</span></label>
-              <div class="input-wrap"><svg class="icon " aria-hidden="true"><use href="/icons.svg#course"></use></svg><input id="course" name="course" placeholder="e.g. BS Information Technology" maxlength="120" required></div>
-            </div>
-            <div class="form-field">
-              <label for="yearLevel">Year level <span>*</span></label>
-              <div class="input-wrap"><svg class="icon " aria-hidden="true"><use href="/icons.svg#year"></use></svg><input id="yearLevel" name="yearLevel" type="number" min="1" max="6" step="1" placeholder="Enter year (1–6)" required></div>
+            <div class="form-row-2">
+              <div class="form-field">
+                <label for="course">Course <span>*</span></label>
+                <input id="course" name="course" placeholder="e.g. BSIT" maxlength="120" required>
+              </div>
+              <div class="form-field">
+                <label for="yearLevel">Year level <span>*</span></label>
+                <input id="yearLevel" name="yearLevel" type="number" min="1" max="6" step="1" placeholder="1–6" required>
+              </div>
             </div>
             <div class="form-field">
               <label for="email">Email address <span>*</span></label>
-              <div class="input-wrap"><svg class="icon " aria-hidden="true"><use href="/icons.svg#email"></use></svg><input id="email" name="email" type="email" placeholder="student@example.com" maxlength="254" autocomplete="email" required></div>
+              <input id="email" name="email" type="email" placeholder="student@example.com" maxlength="254" autocomplete="email" required>
             </div>
             <div class="form-field">
               <label for="contact">Contact number <small>Optional</small></label>
-              <div class="input-wrap"><svg class="icon " aria-hidden="true"><use href="/icons.svg#phone"></use></svg><input id="contact" name="contact" type="tel" placeholder="e.g. 0917 123 4567" maxlength="30" autocomplete="tel"></div>
+              <input id="contact" name="contact" type="tel" placeholder="e.g. 0917 123 4567" maxlength="30" autocomplete="tel">
             </div>
-            <div class="form-actions"><button id="save-button" type="submit"><svg class="icon " aria-hidden="true"><use href="/icons.svg#add"></use></svg>Add student</button><button id="cancel-edit" class="secondary" type="button" hidden>Cancel edit</button></div>
-            <p class="form-note">Fields marked * are required. Select Add student or Save changes to save the details.</p>
+            <div class="form-actions">
+              <button id="save-button" type="submit"><svg class="icon" aria-hidden="true"><use href="/icons.svg#add"></use></svg>Add student</button>
+              <button id="cancel-edit" class="secondary" type="button" hidden>Cancel edit</button>
+            </div>
           </form>
         </section>
-        <section class="panel directory" aria-labelledby="directory-title">
-          <div class="directory-top"><div class="section-heading"><span class="section-icon"><svg class="icon " aria-hidden="true"><use href="/icons.svg#students"></use></svg></span><div><h2 id="directory-title">Student directory</h2><p id="directory-subtitle">Your latest student records, all in one place.</p></div></div><button id="refresh" class="secondary" type="button"><svg class="icon " aria-hidden="true"><use href="/icons.svg#refresh"></use></svg>Refresh</button></div>
+
+        <section class="card directory-card" aria-labelledby="directory-title">
+          <div class="card-head">
+            <div>
+              <h2 id="directory-title">Student directory</h2>
+              <p id="directory-subtitle">Your latest student records, all in one place.</p>
+            </div>
+            <button id="refresh" class="secondary" type="button"><svg class="icon" aria-hidden="true"><use href="/icons.svg#refresh"></use></svg>Refresh</button>
+          </div>
+
           <div class="filter-bar">
             <div class="filter-field">
-              <label class="search-label" for="search">Find a student</label>
-              <div class="search-wrap"><svg class="icon " aria-hidden="true"><use href="/icons.svg#search"></use></svg><input id="search" type="search" placeholder="Search by name, course, or email…"></div>
+              <label class="search-label" for="search">Search directory</label>
+              <input id="search" type="search" placeholder="Search by name, course, or email…">
             </div>
             <div class="filter-field">
               <label class="search-label" for="filter-student-id">Filter by Student ID</label>
-              <div class="search-wrap"><svg class="icon " aria-hidden="true"><use href="/icons.svg#id"></use></svg><input id="filter-student-id" type="search" placeholder="e.g. 2026-00123"></div>
+              <input id="filter-student-id" type="search" placeholder="e.g. 2026-00123">
             </div>
           </div>
-          <div class="table-wrap"><table><thead><tr><th>Student</th><th>Course / Year</th><th>Contact</th><th>Actions</th></tr></thead><tbody id="student-list"><tr><td colspan="4" class="empty">Loading student records…</td></tr></tbody></table></div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Course &amp; Year</th>
+                  <th>Contact</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="student-list">
+                <tr><td colspan="4" class="empty">Loading student records…</td></tr>
+              </tbody>
+            </table>
+          </div>
+
           <div class="directory-footer">
             <p class="directory-note" id="result-count" aria-live="polite">Connecting to your directory…</p>
             <div class="pagination" id="pagination" aria-label="Student list pagination">
@@ -239,9 +273,22 @@
           </div>
         </section>
       </div>
-      <footer><span class="footer-brand">MDQ<span>.</span> <small>Student Records</small></span><span>Made for students. Built for possibilities.</span></footer>
+
+      <footer class="shell-footer">
+        <span><strong>MDQ Portal</strong> · Elective 3</span>
+        <span>Express.js · Mongoose · MongoDB</span>
+      </footer>
     </main>
-    <dialog id="delete-dialog" aria-labelledby="delete-title"><h2 id="delete-title">Delete student?</h2><p id="delete-description"></p><p>This permanently removes the record.</p><form method="dialog" class="dialog-actions"><button value="cancel" class="secondary">Keep student</button><button id="confirm-delete" value="delete" class="danger">Delete student</button></form></dialog>
+
+    <dialog id="delete-dialog" aria-labelledby="delete-title">
+      <h2 id="delete-title">Delete student?</h2>
+      <p id="delete-description"></p>
+      <p>This permanently removes the record from MongoDB.</p>
+      <form method="dialog" class="dialog-actions">
+        <button value="cancel" class="secondary">Cancel</button>
+        <button id="confirm-delete" value="delete" class="danger">Delete student</button>
+      </form>
+    </dialog>
   </div>
 </body>
 </html>
