@@ -6,6 +6,8 @@ A structured, modular backend and web application developed using Node.js, Expre
 
 ## Features
 
+- Teacher & Student Registration and Login (`POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`)
+- Dedicated **Teacher POV** (Faculty Management Console) and **Student POV** (Student Collaborative Directory) — both with full Student CRUD
 - Add Student (`POST /api/students`)
 - View All Students with Pagination (10 per page) and Filtering by Student ID / Search (`GET /api/students`)
 - View Student by ID (`GET /api/students/:id`)
@@ -13,7 +15,7 @@ A structured, modular backend and web application developed using Node.js, Expre
 - Delete Student (`DELETE /api/students/:id`)
 - Centralized Error Handling Middleware (`CastError`, `ValidationError`, duplicate keys, invalid JSON, 500 errors)
 - 404 Not-Found Route Handling
-- Responsive HTML/CSS/JS Graphical User Interface
+- Split-canvas editorial Login/Register UI and responsive dashboard
 
 ## Technologies Used
 

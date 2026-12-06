@@ -3,6 +3,7 @@ const express = require('express');
 const path = require('node:path');
 const mongoose = require('mongoose');
 const connectDB = require('./config/database');
+const authRoutes = require('./routes/authRoutes');
 const studentRoutes = require('./routes/studentRoutes');
 const errorHandler = require('./middleware/errorHandler');
 
@@ -23,7 +24,10 @@ app.get('/api', (req, res) => {
   });
 });
 
-// STUDENT ROUTES
+// AUTH ROUTES (Teacher & Student Registration / Login)
+app.use('/api/auth', authRoutes);
+
+// STUDENT ROUTES (Protected: Teacher & Student POV CRUD)
 app.use('/api/students', studentRoutes);
 
 // NOT-FOUND MIDDLEWARE (INVALID ROUTES)

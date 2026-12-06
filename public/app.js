@@ -1,3 +1,24 @@
+// --- AUTH & WORKSPACE ELEMENTS ---
+const authScreen = document.querySelector('#auth-screen');
+const appShell = document.querySelector('#app-shell');
+const tabLogin = document.querySelector('#tab-login');
+const tabRegister = document.querySelector('#tab-register');
+const loginForm = document.querySelector('#login-form');
+const registerForm = document.querySelector('#register-form');
+const authMessage = document.querySelector('#auth-message');
+const authCardTitle = document.querySelector('#auth-card-title');
+const authCardSubtitle = document.querySelector('#auth-card-subtitle');
+const authSwitchNote = document.querySelector('#auth-switch-note');
+const registerRoleInput = document.querySelector('#register-role');
+const registerSubmit = document.querySelector('#register-submit');
+const teacherExtraField = document.querySelector('#teacher-extra-field');
+const studentExtraField = document.querySelector('#student-extra-field');
+const povPreview = document.querySelector('#pov-preview');
+const povPreviewPill = document.querySelector('#pov-preview-pill');
+const povPreviewTitle = document.querySelector('#pov-preview-title');
+const povPreviewDesc = document.querySelector('#pov-preview-desc');
+
+// --- STUDENT CRUD ELEMENTS ---
 const form = document.querySelector('#student-form');
 const list = document.querySelector('#student-list');
 const message = document.querySelector('#message');
@@ -10,8 +31,15 @@ const nextPageButton = document.querySelector('#next-page');
 const pageInfo = document.querySelector('#page-info');
 const dialog = document.querySelector('#delete-dialog');
 
+const AUTH_API = '/api/auth';
 const API_BASE = '/api/students';
+const TOKEN_KEY = 'mdq_auth_token';
 const PAGE_LIMIT = 10;
+
+let authToken = localStorage.getItem(TOKEN_KEY) || '';
+let currentUser = null;
+let authMode = 'login';
+let selectedRole = 'teacher';
 
 let students = [];
 let totalStudents = 0;
@@ -23,22 +51,247 @@ let busy = false;
 let loadSequence = 0;
 let filterTimer = null;
 
+function initials(name = '') {
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word[0] || '')
+    .join('')
+    .toUpperCase() || 'U';
+}
+
+function showAuthMessage(text, error = false) {
+  authMessage.textContent = text;
+  authMessage.classList.toggle('error', error);
+  authMessage.hidden = false;
+}
+
+function clearAuthMessage() {
+  authMessage.hidden = true;
+}
+
 function notify(text, error = false) {
   message.textContent = text;
   message.classList.toggle('error', error);
   message.hidden = false;
 }
 
-async function request(url, options) {
-  const response = await fetch(url, options);
+async function request(url, options = {}) {
+  const headers = { ...(options.headers || {}) };
+  if (authToken) {
+    headers.Authorization = `Bearer ${authToken}`;
+  }
+  const response = await fetch(url, { ...options, headers });
   if (response.status === 204) return null;
   const payload = await response.json();
+  if (response.status === 401 && url.startsWith(API_BASE)) {
+    signOut('Your session expired. Please sign in again.');
+    throw new Error(payload.message || 'Authentication required.');
+  }
   if (!response.ok) {
     throw new Error(payload.error || payload.message || 'The request could not be completed.');
   }
   return payload;
 }
 
+// --- AUTH SCREEN INTERACTIONS ---
+function updatePovPreview(role) {
+  selectedRole = role;
+  registerRoleInput.value = role;
+  povPreview.dataset.pov = role;
+  povPreviewPill.className = `pov-pill ${role}`;
+  if (role === 'teacher') {
+    povPreviewPill.textContent = 'Teacher POV';
+    povPreviewTitle.textContent = 'Faculty Management Console';
+    povPreviewDesc.textContent =
+      'Create, view, update, and remove student records, filter by Student ID, and navigate paginated rosters.';
+    registerSubmit.textContent = 'Create Teacher Account';
+    document.querySelector('#register-name').placeholder = 'e.g. Prof. Maria Santos';
+    teacherExtraField.hidden = false;
+    studentExtraField.hidden = true;
+  } else {
+    povPreviewPill.textContent = 'Student POV';
+    povPreviewTitle.textContent = 'Student Collaborative Directory';
+    povPreviewDesc.textContent =
+      'Access the student portal to add, view, edit, and delete student records with instant Student ID filtering.';
+    registerSubmit.textContent = 'Create Student Account';
+    document.querySelector('#register-name').placeholder = 'e.g. Juan Dela Cruz';
+    teacherExtraField.hidden = true;
+    studentExtraField.hidden = false;
+  }
+
+  document.querySelectorAll('.role-option').forEach((btn) => {
+    const active = btn.dataset.role === role;
+    btn.classList.toggle('selected', active);
+    btn.setAttribute('aria-checked', String(active));
+  });
+}
+
+function setAuthMode(mode) {
+  authMode = mode;
+  clearAuthMessage();
+  const isLogin = mode === 'login';
+  tabLogin.classList.toggle('active', isLogin);
+  tabRegister.classList.toggle('active', !isLogin);
+  tabLogin.setAttribute('aria-selected', String(isLogin));
+  tabRegister.setAttribute('aria-selected', String(!isLogin));
+  loginForm.hidden = !isLogin;
+  registerForm.hidden = isLogin;
+
+  if (isLogin) {
+    authCardTitle.textContent = 'Welcome back';
+    authCardSubtitle.textContent = 'Enter your Teacher or Student credentials to open the student directory.';
+    authSwitchNote.innerHTML =
+      'Need an account? <button type="button" id="switch-to-register">Register as Teacher or Student</button>';
+    document.querySelector('#switch-to-register').addEventListener('click', () => setAuthMode('register'));
+  } else {
+    authCardTitle.textContent = 'Create your account';
+    authCardSubtitle.textContent = 'Choose Teacher or Student POV — both have full Student CRUD access.';
+    authSwitchNote.innerHTML =
+      'Already registered? <button type="button" id="switch-to-login">Sign in instead</button>';
+    document.querySelector('#switch-to-login').addEventListener('click', () => setAuthMode('login'));
+    updatePovPreview(selectedRole);
+  }
+}
+
+tabLogin.addEventListener('click', () => setAuthMode('login'));
+tabRegister.addEventListener('click', () => setAuthMode('register'));
+document.querySelector('#switch-to-register').addEventListener('click', () => setAuthMode('register'));
+
+document.querySelectorAll('.role-option').forEach((btn) => {
+  btn.addEventListener('click', () => updatePovPreview(btn.dataset.role));
+});
+
+document.querySelectorAll('.toggle-password').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const input = document.getElementById(btn.dataset.toggleTarget);
+    const showing = input.type === 'text';
+    input.type = showing ? 'password' : 'text';
+    btn.textContent = showing ? 'Show' : 'Hide';
+  });
+});
+
+function applyUserPov(user) {
+  currentUser = user;
+  const isTeacher = user.role === 'teacher';
+  document.body.classList.toggle('role-teacher', isTeacher);
+  document.body.classList.toggle('role-student', !isTeacher);
+
+  document.querySelector('#account-avatar').textContent = initials(user.fullName);
+  document.querySelector('#account-name').textContent = user.fullName;
+  document.querySelector('#account-email').textContent = user.email;
+
+  const rolePill = document.querySelector('#account-role-pill');
+  rolePill.className = `pov-pill ${user.role}`;
+  rolePill.textContent = isTeacher ? 'Teacher POV' : 'Student POV';
+
+  document.querySelector('#sidebar-subtitle').textContent = isTeacher
+    ? 'FACULTY MANAGEMENT PORTAL'
+    : 'STUDENT PEER PORTAL';
+  document.querySelector('#workspace-breadcrumb').innerHTML = isTeacher
+    ? 'MDQ Faculty Console <span>/</span> Student directory'
+    : 'MDQ Student Portal <span>/</span> Student directory';
+  document.querySelector('#workspace-role-mark').textContent = isTeacher
+    ? `Teacher · ${user.department || 'Faculty'}`
+    : `Student${user.studentId ? ` · ${user.studentId}` : ''}`;
+
+  document.querySelector('#pov-banner-badge').textContent = isTeacher ? 'Teacher POV' : 'Student POV';
+  document.querySelector('#pov-banner-text').innerHTML = isTeacher
+    ? `<strong>Faculty Console (${user.fullName}):</strong> Manage enrolled students with full Create, Read, Update, and Delete permissions.`
+    : `<strong>Student Portal (${user.fullName}):</strong> Collaborative student directory with full Create, Read, Update, and Delete permissions.`;
+
+  document.querySelector('#page-kicker').textContent = isTeacher
+    ? 'FACULTY WORKSPACE · TEACHER POV'
+    : 'STUDENT WORKSPACE · STUDENT POV';
+  document.querySelector('#page-title').innerHTML = isTeacher
+    ? 'Student roster<span class="title-dot">.</span>'
+    : 'Student directory<span class="title-dot">.</span>';
+  document.querySelector('#page-subtitle').textContent = isTeacher
+    ? 'Add, update, filter, and maintain student records across your classes.'
+    : 'Add, update, filter, and manage student records from the student perspective.';
+  document.querySelector('#directory-subtitle').textContent = isTeacher
+    ? 'All enrolled students, sortable and filterable by Student ID.'
+    : 'Browse and manage student records together in real time.';
+
+  authScreen.hidden = true;
+  appShell.hidden = false;
+}
+
+function signOut(notice = '') {
+  authToken = '';
+  currentUser = null;
+  localStorage.removeItem(TOKEN_KEY);
+  document.body.classList.remove('role-teacher', 'role-student');
+  students = [];
+  totalStudents = 0;
+  resetForm();
+  message.hidden = true;
+  appShell.hidden = true;
+  authScreen.hidden = false;
+  setAuthMode('login');
+  if (notice) showAuthMessage(notice, false);
+}
+
+document.querySelector('#logout-button').addEventListener('click', () => {
+  signOut('You have signed out.');
+});
+document.querySelector('#mobile-logout-button').addEventListener('click', () => {
+  signOut('You have signed out.');
+});
+
+loginForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (!loginForm.reportValidity()) return;
+  clearAuthMessage();
+  const submitBtn = document.querySelector('#login-submit');
+  submitBtn.disabled = true;
+  try {
+    const data = Object.fromEntries(new FormData(loginForm));
+    const result = await request(`${AUTH_API}/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    authToken = result.token;
+    localStorage.setItem(TOKEN_KEY, authToken);
+    loginForm.reset();
+    applyUserPov(result.user);
+    await loadStudents(1);
+    notify(`Signed in as ${result.user.fullName} (${result.user.role === 'teacher' ? 'Teacher POV' : 'Student POV'}).`);
+  } catch (error) {
+    showAuthMessage(error.message, true);
+  } finally {
+    submitBtn.disabled = false;
+  }
+});
+
+registerForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (!registerForm.reportValidity()) return;
+  clearAuthMessage();
+  registerSubmit.disabled = true;
+  try {
+    const data = Object.fromEntries(new FormData(registerForm));
+    const result = await request(`${AUTH_API}/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    authToken = result.token;
+    localStorage.setItem(TOKEN_KEY, authToken);
+    registerForm.reset();
+    applyUserPov(result.user);
+    await loadStudents(1);
+    notify(`Welcome, ${result.user.fullName}! Your ${result.user.role} account is ready.`);
+  } catch (error) {
+    showAuthMessage(error.message, true);
+  } finally {
+    registerSubmit.disabled = false;
+  }
+});
+
+// --- STUDENT CRUD UI ---
 function cell(tag, text) {
   const element = document.createElement(tag);
   element.textContent = text;
@@ -84,7 +337,7 @@ function render() {
         'p',
         hasFilter
           ? 'Try a different name, student ID, or course.'
-          : 'Add your first student using the form above. Their details will appear here.'
+          : 'Add your first student using the form. Their details will appear here.'
       )
     );
     if (!hasFilter) {
@@ -105,10 +358,7 @@ function render() {
     const identity = document.createElement('td');
     const profile = document.createElement('div');
     profile.className = 'student-profile';
-    const avatar = cell(
-      'span',
-      student.name.trim().split(/\s+/).slice(0, 2).map((word) => word[0]).join('').toUpperCase()
-    );
+    const avatar = cell('span', initials(student.name));
     avatar.className = `student-avatar tone-${student.name.length % 4}`;
     avatar.setAttribute('aria-hidden', 'true');
     const details = document.createElement('div');
@@ -143,6 +393,7 @@ function render() {
 }
 
 async function loadStudents(page = currentPage) {
+  if (!authToken) return;
   const sequence = ++loadSequence;
   const params = new URLSearchParams({
     page: String(page),
@@ -306,9 +557,20 @@ document.querySelector('#refresh').addEventListener('click', async () => {
   }
 });
 
-loadStudents(1).catch((error) => {
-  list.firstElementChild.firstElementChild.textContent =
-    'Could not load student records. Use Refresh to try again.';
-  document.querySelector('#result-count').textContent = 'Directory unavailable';
-  notify(error.message, true);
-});
+// --- BOOTSTRAP SESSION ---
+async function initApp() {
+  if (!authToken) {
+    authScreen.hidden = false;
+    appShell.hidden = true;
+    return;
+  }
+  try {
+    const result = await request(`${AUTH_API}/me`);
+    applyUserPov(result.user);
+    await loadStudents(1);
+  } catch {
+    signOut();
+  }
+}
+
+initApp();
