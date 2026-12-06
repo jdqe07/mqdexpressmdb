@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MDQ Student Records · Elective 3</title>
+  <link rel="stylesheet" href="/theme.css">
+  <link rel="stylesheet" href="/layout.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header><a class="brand" href="/" aria-label="MDQ Student Records home"><svg class="icon brand-symbol" aria-hidden="true"><use href="/icons.svg#course"></use></svg><span class="brand-mark" aria-hidden="true">MDQ<span>.</span></span><span>Student Records<small>STUDENT MANAGEMENT SYSTEM</small></span></a><nav aria-label="Main navigation"><a href="#directory-title" class="nav-active"><svg class="icon " aria-hidden="true"><use href="/icons.svg#students"></use></svg>Directory</a><a href="#form-title"><svg class="icon " aria-hidden="true"><use href="/icons.svg#add"></use></svg>Add student</a></nav><div class="sidebar-bottom"><span class="sidebar-caption">ACADEMIC WORKSPACE</span><span class="module">Elective 3</span><p>Student information,<br>thoughtfully organized.</p></div></header>
+  <main>
+    <div class="workspace-bar"><div class="breadcrumb">MDQ Workspace <span>/</span> Student directory</div><span class="workspace-mark"><svg class="icon" aria-hidden="true"><use href="/icons.svg#course"></use></svg> Student management</span></div>
+    <div class="page-heading">
+      <div><p class="page-kicker">THE STUDENT WORKSPACE</p><h1>Student records<span class="title-dot">.</span></h1><p class="subtitle">Manage your directory and keep every student within reach.</p></div>
+      <p class="record-total"><svg class="icon total-icon" aria-hidden="true"><use href="/icons.svg#students"></use></svg><span class="total-label">IN YOUR DIRECTORY</span><strong id="student-count">&mdash;</strong><span>registered students</span></p>
+    </div>
+    <p id="message" role="status" aria-live="polite" hidden></p>
+    <div class="workspace">
+      <section class="panel form-panel" aria-labelledby="form-title">
+        <div class="section-heading"><span class="section-icon"><svg class="icon " aria-hidden="true"><use href="/icons.svg#add"></use></svg></span><div><h2 id="form-title">Add a student</h2><p id="form-description">Start with the details below.</p></div></div>
+        <form id="student-form" action="/api/students" method="post">
+          <div class="form-field">
+          <label for="studentId">Student ID <span>*</span></label>
+          <div class="input-wrap"><svg class="icon " aria-hidden="true"><use href="/icons.svg#id"></use></svg><input id="studentId" name="studentId" placeholder="e.g. 2026-00123" maxlength="40" required></div>
+          </div>
+          <div class="form-field">
+          <label for="name">Full name <span>*</span></label>
+          <div class="input-wrap"><svg class="icon " aria-hidden="true"><use href="/icons.svg#person"></use></svg><input id="name" name="name" placeholder="e.g. Juan Dela Cruz" maxlength="120" autocomplete="name" required></div>
+          </div>
+          <div class="form-field">
+          <label for="course">Course <span>*</span></label>
+          <div class="input-wrap"><svg class="icon " aria-hidden="true"><use href="/icons.svg#course"></use></svg><input id="course" name="course" placeholder="e.g. BS Information Technology" maxlength="120" required></div>
+          </div>
+          <div class="form-field">
+          <label for="yearLevel">Year level <span>*</span></label>
+          <div class="input-wrap"><svg class="icon " aria-hidden="true"><use href="/icons.svg#year"></use></svg><input id="yearLevel" name="yearLevel" type="number" min="1" max="6" step="1" placeholder="Enter year (1–6)" required></div>
+          </div>
+          <div class="form-field">
+          <label for="email">Email address <span>*</span></label>
+          <div class="input-wrap"><svg class="icon " aria-hidden="true"><use href="/icons.svg#email"></use></svg><input id="email" name="email" type="email" placeholder="student@example.com" maxlength="254" autocomplete="email" required></div>
+          </div>
+          <div class="form-field">
+          <label for="contact">Contact number <small>Optional</small></label>
+          <div class="input-wrap"><svg class="icon " aria-hidden="true"><use href="/icons.svg#phone"></use></svg><input id="contact" name="contact" type="tel" placeholder="e.g. 0917 123 4567" maxlength="30" autocomplete="tel"></div>
+          </div>
+          <div class="form-actions"><button id="save-button" type="submit"><svg class="icon " aria-hidden="true"><use href="/icons.svg#add"></use></svg>Add student</button><button id="cancel-edit" class="secondary" type="button" hidden>Cancel edit</button></div>
+          <p class="form-note">Fields marked * are required. Select Add student or Save changes to save the details.</p>
+        </form>
+      </section>
+      <section class="panel directory" aria-labelledby="directory-title">
+        <div class="directory-top"><div class="section-heading"><span class="section-icon"><svg class="icon " aria-hidden="true"><use href="/icons.svg#students"></use></svg></span><div><h2 id="directory-title">Student directory</h2><p>Your latest student records, all in one place.</p></div></div><button id="refresh" class="secondary" type="button"><svg class="icon " aria-hidden="true"><use href="/icons.svg#refresh"></use></svg>Refresh</button></div>
+        <div class="filter-bar">
+          <div class="filter-field">
+            <label class="search-label" for="search">Find a student</label>
+            <div class="search-wrap"><svg class="icon " aria-hidden="true"><use href="/icons.svg#search"></use></svg><input id="search" type="search" placeholder="Search by name, course, or email…"></div>
+          </div>
+          <div class="filter-field">
+            <label class="search-label" for="filter-student-id">Filter by Student ID</label>
+            <div class="search-wrap"><svg class="icon " aria-hidden="true"><use href="/icons.svg#id"></use></svg><input id="filter-student-id" type="search" placeholder="e.g. 2026-00123"></div>
+          </div>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Student</th><th>Course / Year</th><th>Contact</th><th>Actions</th></tr></thead><tbody id="student-list"><tr><td colspan="4" class="empty">Loading student records…</td></tr></tbody></table></div>
+        <div class="directory-footer">
+          <p class="directory-note" id="result-count" aria-live="polite">Connecting to your directory…</p>
+          <div class="pagination" id="pagination" aria-label="Student list pagination">
+            <button id="prev-page" class="secondary" type="button" disabled>Previous</button>
+            <span id="page-info">Page 1 of 1</span>
+            <button id="next-page" class="secondary" type="button" disabled>Next</button>
+          </div>
+        </div>
+      </section>
+    </div>
+    <footer><span class="footer-brand">MDQ<span>.</span> <small>Student Records</small></span><span>Made for students. Built for possibilities.</span></footer>
+  </main>
+  <dialog id="delete-dialog" aria-labelledby="delete-title"><h2 id="delete-title">Delete student?</h2><p id="delete-description"></p><p>This permanently removes the record.</p><form method="dialog" class="dialog-actions"><button value="cancel" class="secondary">Keep student</button><button id="confirm-delete" value="delete" class="danger">Delete student</button></form></dialog>
+</body>
+</html>
