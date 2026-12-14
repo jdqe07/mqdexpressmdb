@@ -37,16 +37,21 @@ MDQ-expressMDB/
 │   └── database.js            # MongoDB connection setup (Student & User indexes)
 ├── controllers/
 │   ├── authController.js      # Teacher/Student register, login, and profile logic
-│   └── studentController.js   # Student CRUD, pagination, and filtering logic
+│   ├── studentController.js   # Student CRUD, pagination, and filtering logic
+│   └── teacherController.js   # Teacher CRUD, pagination, and filtering logic
 ├── middleware/
-│   ├── authMiddleware.js      # Token signing/verification and requireAuth guard
-│   └── errorHandler.js        # Centralized Express error-handling middleware
+│   ├── authMiddleware.js      # Token signing/verification, requireAuth & requireRole
+│   ├── errorHandler.js        # Centralized Express error-handling middleware
+│   ├── validateStudent.js     # Student request body validation middleware
+│   └── validateTeacher.js     # Teacher request body validation middleware
 ├── models/
 │   ├── Student.js             # Mongoose Student schema and model
+│   ├── Teacher.js             # Mongoose Teacher schema and model
 │   └── User.js                # Mongoose User schema (Teacher & Student accounts)
 ├── routes/
 │   ├── authRoutes.js          # Express Router for /api/auth
-│   └── studentRoutes.js       # Protected Express Router for /api/students
+│   ├── studentRoutes.js       # Protected Express Router for /api/students
+│   └── teacherRoutes.js       # Teacher-only Express Router for /api/teachers
 ├── public/                    # Frontend HTML/CSS/JS interface
 │   ├── index.html             # Mesh-gradient Auth screen + Top-nav Dashboard
 │   ├── app.js                 # Auth flow, role POV rendering, Student CRUD & pagination

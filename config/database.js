@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const Student = require('../models/Student');
+const Teacher = require('../models/Teacher');
 const User = require('../models/User');
 
 const connectDB = async () => {
@@ -9,7 +10,7 @@ const connectDB = async () => {
       serverSelectionTimeoutMS: 5000
     });
     // Ensure unique indexes exist before accepting requests.
-    await Promise.all([Student.init(), User.init()]);
+    await Promise.all([Student.init(), Teacher.init(), User.init()]);
     console.log('MongoDB Connected Successfully');
   } catch (error) {
     console.error('Database Connection Failed:', error.message);

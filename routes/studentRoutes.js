@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { requireAuth } = require('../middleware/authMiddleware');
+const validateStudent = require('../middleware/validateStudent');
 
 const {
   createStudent,
@@ -14,16 +15,16 @@ const {
 router.use(requireAuth);
 
 // CREATE
-router.post('/', createStudent);
+router.post('/', validateStudent, createStudent);
 
 // READ ALL (supports pagination & filtering)
 router.get('/', getStudents);
 
-// READ ONE
+// READ ONE (by ID)
 router.get('/:id', getStudentById);
 
 // UPDATE
-router.put('/:id', updateStudent);
+router.put('/:id', validateStudent, updateStudent);
 
 // DELETE
 router.delete('/:id', deleteStudent);

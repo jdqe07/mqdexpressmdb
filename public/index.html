@@ -133,8 +133,8 @@
         </a>
 
         <nav class="topnav" aria-label="Main navigation">
-          <a href="#directory-title" class="nav-active">Directory</a>
-          <a href="#form-title">Add Student</a>
+          <button type="button" id="nav-students" class="nav-tab nav-active">Student Directory</button>
+          <button type="button" id="nav-teachers" class="nav-tab" hidden>Teacher Directory</button>
         </nav>
 
         <div class="topbar-account">
@@ -178,19 +178,23 @@
 
       <div class="pov-banner" id="pov-banner">
         <span id="pov-banner-text"><strong>Teacher POV:</strong> Full Create, Read, Update, and Delete permissions enabled.</span>
+        <div class="entity-switcher" id="entity-switcher" hidden>
+          <button type="button" id="switch-students" class="entity-pill active">Students</button>
+          <button type="button" id="switch-teachers" class="entity-pill">Teachers</button>
+        </div>
       </div>
 
       <p id="message" role="status" aria-live="polite" hidden></p>
 
-      <!-- TWO-COLUMN WORKSPACE: FORM LEFT, DIRECTORY RIGHT -->
-      <div class="workspace-grid">
+      <!-- STUDENT WORKSPACE (FORM LEFT, DIRECTORY RIGHT) -->
+      <div class="workspace-grid" id="students-workspace">
         <section class="card form-card" aria-labelledby="form-title">
           <div class="card-head">
             <div>
               <h2 id="form-title">Add a student</h2>
               <p id="form-description">Start with the details below.</p>
             </div>
-            <span class="head-badge">CRUD Form</span>
+            <span class="head-badge">Student CRUD</span>
           </div>
 
           <form id="student-form" action="/api/students" method="post">
@@ -274,19 +278,121 @@
         </section>
       </div>
 
+      <!-- TEACHER WORKSPACE (TEACHER POV ONLY) -->
+      <div class="workspace-grid" id="teachers-workspace" hidden>
+        <section class="card form-card" aria-labelledby="teacher-form-title">
+          <div class="card-head">
+            <div>
+              <h2 id="teacher-form-title">Add a teacher</h2>
+              <p id="teacher-form-description">Register a faculty member's department and subject.</p>
+            </div>
+            <span class="head-badge">Teacher CRUD</span>
+          </div>
+
+          <form id="teacher-form" action="/api/teachers" method="post">
+            <div class="form-field">
+              <label for="teacher-name">Full name <span>*</span></label>
+              <input id="teacher-name" name="name" placeholder="e.g. Prof. Maria Santos" maxlength="120" required>
+            </div>
+            <div class="form-field">
+              <label for="teacher-department">Department <span>*</span></label>
+              <input id="teacher-department" name="department" placeholder="e.g. College of Computer Studies" maxlength="120" required>
+            </div>
+            <div class="form-field">
+              <label for="teacher-subject">Subject handled <span>*</span></label>
+              <input id="teacher-subject" name="subject" placeholder="e.g. Elective 3 - Web & Mobile" maxlength="120" required>
+            </div>
+            <div class="form-field">
+              <label for="teacher-email">Email address <span>*</span></label>
+              <input id="teacher-email" name="email" type="email" placeholder="teacher@mdq.edu" maxlength="254" required>
+            </div>
+            <div class="form-field">
+              <label for="teacher-contact">Contact number <small>Optional</small></label>
+              <input id="teacher-contact" name="contact" type="tel" placeholder="e.g. 0917 845 2210" maxlength="30">
+            </div>
+            <div class="form-actions">
+              <button id="teacher-save-button" type="submit"><svg class="icon" aria-hidden="true"><use href="/icons.svg#add"></use></svg>Add teacher</button>
+              <button id="teacher-cancel-edit" class="secondary" type="button" hidden>Cancel edit</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card directory-card" aria-labelledby="teacher-directory-title">
+          <div class="card-head">
+            <div>
+              <h2 id="teacher-directory-title">Teacher directory</h2>
+              <p>Manage faculty profiles, departments, and subjects handled.</p>
+            </div>
+            <button id="teacher-refresh" class="secondary" type="button"><svg class="icon" aria-hidden="true"><use href="/icons.svg#refresh"></use></svg>Refresh</button>
+          </div>
+
+          <div class="filter-bar">
+            <div class="filter-field">
+              <label class="search-label" for="teacher-search">Search teachers</label>
+              <input id="teacher-search" type="search" placeholder="Search by name, subject, or email…">
+            </div>
+            <div class="filter-field">
+              <label class="search-label" for="teacher-filter-dept">Filter by Department</label>
+              <input id="teacher-filter-dept" type="search" placeholder="e.g. Computer Studies">
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Teacher</th>
+                  <th>Department &amp; Subject</th>
+                  <th>Contact</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="teacher-list">
+                <tr><td colspan="4" class="empty">Loading teacher records…</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="directory-footer">
+            <p class="directory-note" id="teacher-result-count" aria-live="polite">Loading faculty directory…</p>
+            <div class="pagination" aria-label="Teacher list pagination">
+              <button id="teacher-prev-page" class="secondary" type="button" disabled>Previous</button>
+              <span id="teacher-page-info">Page 1 of 1</span>
+              <button id="teacher-next-page" class="secondary" type="button" disabled>Next</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
       <footer class="shell-footer">
         <span><strong>MDQ Portal</strong> · Elective 3</span>
         <span>Express.js · Mongoose · MongoDB</span>
       </footer>
     </main>
 
+    <dialog id="view-dialog" class="view-dialog" aria-labelledby="view-title">
+      <div class="view-head">
+        <span class="student-avatar" id="view-avatar" aria-hidden="true">U</span>
+        <div>
+          <h2 id="view-title">Record Details</h2>
+          <p id="view-subtitle" class="view-subtitle"></p>
+        </div>
+        <span class="head-badge" id="view-badge">Record</span>
+      </div>
+      <div class="view-body" id="view-body"></div>
+      <div class="dialog-actions">
+        <button type="button" id="view-close" class="secondary">Close</button>
+        <button type="button" id="view-edit">Edit record</button>
+      </div>
+    </dialog>
+
     <dialog id="delete-dialog" aria-labelledby="delete-title">
-      <h2 id="delete-title">Delete student?</h2>
+      <h2 id="delete-title">Delete record?</h2>
       <p id="delete-description"></p>
       <p>This permanently removes the record from MongoDB.</p>
       <form method="dialog" class="dialog-actions">
         <button value="cancel" class="secondary">Cancel</button>
-        <button id="confirm-delete" value="delete" class="danger">Delete student</button>
+        <button id="confirm-delete" value="delete" class="danger">Delete record</button>
       </form>
     </dialog>
   </div>

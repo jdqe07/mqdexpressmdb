@@ -4,9 +4,10 @@ const { once } = require('node:events');
 const mongoose = require('mongoose');
 const app = require('../app');
 const Student = require('../models/Student');
+const Teacher = require('../models/Teacher');
 const User = require('../models/User');
 
-test('Teacher & Student Auth + Full Student CRUD, pagination, filtering, and error handling', async (t) => {
+test('Teacher & Student Auth + Full Student & Teacher CRUD, pagination, filtering, and error handling', async (t) => {
   const database = `mdq_crud_test_${Date.now()}_${process.pid}`;
   await mongoose.connect(process.env.TEST_MONGODB_URI || 'mongodb://127.0.0.1:27017', {
     dbName: database,
@@ -19,7 +20,7 @@ test('Teacher & Student Auth + Full Student CRUD, pagination, filtering, and err
     await mongoose.disconnect();
   });
   await once(server, 'listening');
-  await Promise.all([Student.init(), User.init()]);
+  await Promise.all([Student.init(), Teacher.init(), User.init()]);
 
   const base = `http://127.0.0.1:${server.address().port}`;
   async function req(urlPath, method = 'GET', body, token = '') {
@@ -103,9 +104,47 @@ test('Teacher & Student Auth + Full Student CRUD, pagination, filtering, and err
   const studentToken = studentReg.body.token;
 
   // 404 invalid route check
-  const notFoundRoute = await req('/api/teachers');
+  const notFoundRoute = await req('/api/unknown');
   assert.equal(notFoundRoute.status, 404);
   assert.equal(notFoundRoute.body.message, 'API endpoint not found');
+
+  // TEACHER CRUD (Teacher POV allowed; Student POV gets 403 Forbidden)
+  assert.equal((await req('/api/teachers', 'GET', undefined, studentToken)).status, 403);
+  const createdTeacher = await req(
+    '/api/teachers',
+    'POST',
+    {
+      name: 'Prof. Jose Reyes',
+      department: 'College of Computer Studies',
+      subject: 'Elective 3 - Web & Mobile',
+      email: 'jose.reyes@mdq.edu',
+      contact: '09178452210'
+    },
+    teacherToken
+  );
+  assert.equal(createdTeacher.status, 201);
+  const teacherRecordId = createdTeacher.body.data._id;
+  assert.equal((await req('/api/teachers', 'GET', undefined, teacherToken)).body.count, 1);
+  assert.equal(
+    (await req(`/api/teachers/${teacherRecordId}`, 'GET', undefined, teacherToken)).body.data.name,
+    'Prof. Jose Reyes'
+  );
+  const updatedTeacher = await req(
+    `/api/teachers/${teacherRecordId}`,
+    'PUT',
+    {
+      name: 'Prof. Jose Reyes',
+      department: 'College of Computer Studies',
+      subject: 'Elective 3 - Backend Development',
+      email: 'jose.reyes@mdq.edu',
+      contact: '09178452210'
+    },
+    teacherToken
+  );
+  assert.equal(updatedTeacher.status, 200);
+  assert.equal(updatedTeacher.body.data.subject, 'Elective 3 - Backend Development');
+  assert.equal((await req(`/api/teachers/${teacherRecordId}`, 'DELETE', undefined, teacherToken)).status, 200);
+  assert.equal((await req(`/api/teachers/${teacherRecordId}`, 'GET', undefined, teacherToken)).status, 404);
 
   // TEACHER POV: Full CRUD + Validation + Pagination + Filtering
   const input = {

@@ -59,8 +59,20 @@ function requireAuth(req, res, next) {
   next();
 }
 
+function requireRole(...roles) {
+  return (req, res, next) => {
+    if (!req.user || !roles.includes(req.user.role)) {
+      return res.status(403).json({
+        message: 'Access denied. Teacher role is required for this resource.'
+      });
+    }
+    next();
+  };
+}
+
 module.exports = {
   signToken,
   verifyToken,
-  requireAuth
+  requireAuth,
+  requireRole
 };

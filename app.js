@@ -5,10 +5,12 @@ const mongoose = require('mongoose');
 const connectDB = require('./config/database');
 const authRoutes = require('./routes/authRoutes');
 const studentRoutes = require('./routes/studentRoutes');
+const teacherRoutes = require('./routes/teacherRoutes');
 const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
 app.disable('x-powered-by');
+app.set('trust proxy', 1);
 
 // BODY PARSER MIDDLEWARE
 app.use(express.json({ limit: '16kb' }));
@@ -29,6 +31,9 @@ app.use('/api/auth', authRoutes);
 
 // STUDENT ROUTES (Protected: Teacher & Student POV CRUD)
 app.use('/api/students', studentRoutes);
+
+// TEACHER ROUTES (Protected: Teacher POV CRUD)
+app.use('/api/teachers', teacherRoutes);
 
 // NOT-FOUND MIDDLEWARE (INVALID ROUTES)
 app.use((req, res) => {

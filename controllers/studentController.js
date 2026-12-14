@@ -47,7 +47,7 @@ function extractStudentData(body) {
 // CREATE STUDENT
 exports.createStudent = async (req, res, next) => {
   try {
-    const studentData = extractStudentData(req.body);
+    const studentData = req.studentData || extractStudentData(req.body);
     const student = await Student.create(studentData);
     res.location(`/api/students/${student.id}`).status(201).json({
       message: 'Student created successfully',
@@ -132,7 +132,7 @@ exports.getStudentById = async (req, res, next) => {
 // UPDATE STUDENT
 exports.updateStudent = async (req, res, next) => {
   try {
-    const studentData = extractStudentData(req.body);
+    const studentData = req.studentData || extractStudentData(req.body);
     const student = await Student.findByIdAndUpdate(
       req.params.id,
       { $set: studentData },
